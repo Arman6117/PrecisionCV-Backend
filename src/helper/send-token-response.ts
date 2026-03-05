@@ -1,8 +1,8 @@
 import { Response } from "express";
-import { IUser } from "../types/IUser";
 import jwt from "jsonwebtoken";
+import { User } from "../types/user.types";
 export const sendTokenResponse = (
-  user: IUser,
+  user: User,
   status: number,
   res: Response
 ) => {
