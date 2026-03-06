@@ -1,9 +1,9 @@
 import userModel from "../users/user.model";
 
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 
 import { User } from "../../types/user.types";
+import { generateToken } from "../../helper/generate-token";
 
 export const registerUser = async (userData: User) => {
   const { name, email, password } = userData;
@@ -20,8 +20,23 @@ export const registerUser = async (userData: User) => {
     password: hashedPass,
   });
 
-  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET as string, {
-    expiresIn: "7d",
-  });
+  const token = generateToken(user._id.toString());
   return { user, token };
+};
+
+export const loginUser = async (email: string, password: string) => {
+  const user = await userModel.findOne({ email });
+  if (!user) throw new Error("Invalid email");
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) throw new Error("Invalid Password");
+
+  const token = generateToken(user._id.toString());
+  return { user, token };
+};
+
+export const getUserProfile = async (userId: string) => {
+  const user = await userModel.findById(userId).select("-password");
+  if (!user) throw new Error("User not found");
+  return user;
 };
